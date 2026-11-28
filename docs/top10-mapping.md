@@ -31,4 +31,4 @@ This limitation is intentional and transparent. Future expansion of the lab may 
 
 The Juice Shop challenge table officially categorizes the **SSRF** challenge under Broken Access Control. Lab_on_Silicon maps this challenge to **A10:2021 Server-Side Request Forgery (SSRF)** because it provides a more direct and pedagogically useful representation of the OWASP Top 10 category.
 
-This mapping is therefore a deliberate project decision rather than an attempt to reproduce Juice Shop's internal challenge categories exactly. The SSRF challenge has a difficulty of **6★**, so it is deferred to a later offense week rather than being completed during Week 5.
+This mapping is therefore a deliberate project decision rather than an attempt to reproduce Juice Shop's internal challenge categories exactly. The SSRF challenge has a difficulty of 6★ and is retained as the project's designated hands-on challenge for A10.
