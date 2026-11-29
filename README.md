@@ -87,3 +87,29 @@ If you need to install additional packages inside the running Kali container:
 6. Run `make verify` to confirm that the lab is isolated again.
 
 Never leave the lab running with egress enabled unless you are actively installing packages.
+
+## Known Docker availability limitations
+
+Juice Shop marks some challenges as unavailable when running in Docker. This affects coverage in two visible places:
+
+- Several classic XSS challenges are Docker disabled, including Reflected XSS, HTTP Header XSS, CSP Bypass, and others. DOM XSS remains enabled.
+- All A08 Insecure Deserialization challenges are Docker disabled. A08 is therefore a documented gap in the MVP.
+
+See `docs/docker-availability.md` for the full list and reasoning.
+
+## Adding additional targets (roadmap)
+
+The lab currently ships with Juice Shop as its sole target. To add another vulnerable application:
+
+1. Choose a target and verify that it provides a `linux/arm64` image, or plan to run it under Rosetta and document that decision.
+2. Add the target as a service in `compose.yaml` on `lab-net` and publish only to loopback, for example `"127.0.0.1:3001:3000"`.
+3. If the target requires a database, keep the database on `lab-net` without publishing its ports. Application to database traffic should remain internal to the lab network.
+4. Update `scripts/verify-isolation.sh` test 2 to include the new container in the network membership check.
+5. Run `make down && make up && make verify` to rebuild and verify the environment.
+6. Document the new target's OWASP Top 10 coverage in `docs/top10-mapping.md`.
+
+**Worked example (post-MVP): OWASP NodeGoat**
+
+OWASP NodeGoat is the recommended first expansion target. It provides Docker and Compose resources and can broaden the lab beyond Juice Shop's browser focused exercises. Before integration, its ARM64 compatibility should be verified. If necessary, the application can be rebuilt from an appropriate current Node base image, with that decision documented as part of the project.
+
+The target's OWASP Top 10 coverage should also be evaluated before updating the project's formal challenge mapping.
