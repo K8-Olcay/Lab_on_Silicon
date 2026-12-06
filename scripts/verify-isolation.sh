@@ -2,8 +2,25 @@
 set -euo pipefail
 
 NETWORK="lab-net"
-JS_CONTAINER="lab-juice-shop"
-JS_URL="http://127.0.0.1:3000"
+
+TARGET=${TARGET:-juice-shop}
+
+case "$TARGET" in
+  juice-shop)
+    CONTAINER="lab-juice-shop"
+    SERVICE="juice-shop"
+    PORT=3000
+    ;;
+  nodegoat)
+    CONTAINER="lab-nodegoat"
+    SERVICE="nodegoat"
+    PORT=4000
+    ;;
+  *)
+    echo "Unknown TARGET: $TARGET" >&2
+    exit 1
+    ;;
+esac
 
 echo "==> [1] Checking Docker engine version..."
 engine=$(docker version --format '{{.Server.Version}}')
@@ -17,23 +34,23 @@ fi
 
 echo "==> [2] Checking lab-net membership..."
 docker network inspect "$NETWORK" --format '{{range .Containers}}{{.Name}}{{"\n"}}{{end}}'
-echo "    (visually confirm only lab-kali and lab-juice-shop are listed)"
+echo "    (visually confirm the expected containers for the active lab profile are listed)"
 
-echo "==> [3] Verifying Juice Shop loopback binding..."
-docker port "$JS_CONTAINER" | grep "3000/tcp -> 127.0.0.1:3000" \
-  || { echo "FAIL: Juice Shop is not bound to 127.0.0.1" >&2; exit 1; }
+echo "==> [3] Verifying $TARGET loopback binding..."
+docker port "$CONTAINER" | grep "$PORT/tcp -> 127.0.0.1:$PORT" \
+  || { echo "FAIL: $TARGET is not bound to 127.0.0.1:$PORT" >&2; exit 1; }
 
-echo "==> [4] Verifying Kali -> Juice Shop connectivity..."
+echo "==> [4] Verifying Kali -> $TARGET connectivity..."
 lab_code=$(docker compose exec -T kali \
-  bash -c "curl -s -o /dev/null -w '%{http_code}' http://juice-shop:3000")
+  bash -c "curl -s -L -o /dev/null -w '%{http_code}' http://$SERVICE:$PORT")
 
 if [[ "$lab_code" != "200" ]]; then
   echo "FAIL: expected 200 from Kali, got '$lab_code'" >&2
   exit 1
 fi
 
-echo "==> [5] Verifying host loopback access..."
-host_code=$(curl -s -o /dev/null -w '%{http_code}' "$JS_URL")
+echo "==> [5] Verifying host loopback access to $TARGET..."
+host_code=$(curl -s -L -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORT")
 
 if [[ "$host_code" != "200" ]]; then
   echo "FAIL: expected 200 from host, got '$host_code'" >&2

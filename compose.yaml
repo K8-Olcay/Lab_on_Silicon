@@ -16,6 +16,31 @@ services:
       - lab-net
     ports:
       - "127.0.0.1:3000:3000"
+    profiles: [juice]
+
+  nodegoat:
+    build: ./nodegoat
+    image: lab-nodegoat
+    container_name: lab-nodegoat
+    networks:
+      - lab-net
+    ports:
+      - "127.0.0.1:4000:4000"
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongo:27017/nodegoat
+    depends_on:
+      - mongo
+    command: sh -c "until nc -z -w 2 mongo 27017 && echo 'mongo is ready for connections' && node artifacts/db-reset.js && npm start; do sleep 2; done"  
+    profiles: [nodegoat]
+
+  mongo:
+    image: mongo:4.4
+    container_name: lab-mongo
+    networks:
+      - lab-net
+    # no published ports: database is lab-internal only
+    profiles: [nodegoat]      
 
 networks:
   lab-net:
