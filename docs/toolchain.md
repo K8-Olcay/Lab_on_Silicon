@@ -102,3 +102,47 @@ ISSUES ENCOUNTERED:
 
     Resolution - No immediate change was required. Colima was allowed to continue running natively using the aarch64 architecture. Rosetta can be installed later if testing requires an x86_64/amd64-only container.
 
+## Toolchain update — 2026-12-03
+
+### Kali tooling
+
+The Kali lab image was extended with two additional command-line tools:
+
+- `ffuf` — added for web fuzzing and JSON-based request testing.
+- `jq` — added for parsing and inspecting JSON output.
+
+Package availability was verified before the Dockerfile was modified. Because the lab network intentionally blocks outbound internet access, the original Compose-based package check could not refresh the Kali package index. Availability was therefore verified using a disposable container based on the same `kalilinux/kali-rolling` image without changing the lab's isolation configuration.
+
+The package check identified the following ARM64 candidates:
+
+- `ffuf`: `2.3.0-1`
+- `jq`: `1.8.2-1`
+
+### Lab wordlist
+
+A deliberately small password wordlist was added at:
+
+`kali/wordlists/lab-common-passwords.txt`
+
+The entries were selected from:
+
+- Source: SecLists — `Passwords/Common-Credentials/10-million-password-list-top-100.txt`
+- Repository: https://github.com/danielmiessler/SecLists
+- License: MIT
+
+The smaller list keeps the lab image lightweight and makes controlled lab exercises faster. For realistic authorized security testing, a larger purpose-appropriate wordlist should be used.
+
+Additional provenance information is recorded in `kali/wordlists/README.md`.
+
+### Scoped Kali rebuilds
+
+When Kali tooling must be changed without recreating the vulnerable application targets, rebuild only the Kali image:
+
+```bash
+docker compose build kali
+docker compose up -d --no-deps kali
+```
+
+The `--no-deps` option limits the operation to Kali rather than unnecessarily recreating related services.
+
+For normal challenge work, infrastructure should remain unchanged after the planned maintenance window. Operational guidance is documented in `docs/operations.md`.
