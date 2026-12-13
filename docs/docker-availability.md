@@ -21,6 +21,14 @@ Lab_on_Silicon uses **Login Admin**, a SQL injection challenge, for A03: Injecti
 
 The limitation is documented because users attempting the classic reflected, header-based, or other unavailable XSS exercises in the Docker environment could otherwise encounter unexpected failures. The project's A03 challenge was selected with this constraint understood rather than discovered accidentally during testing.
 
+## NodeGoat XSS Coverage
+
+Although several Juice Shop XSS challenges are unavailable in Docker, NodeGoat provides a reproducible XSS demonstration through its A9 Insecure Components exercise.
+
+The running NodeGoat target uses `marked@0.3.5`, and the Memos exercise demonstrated that tutorial provided Markdown could produce a link that executed JavaScript when clicked. This restores hands on XSS coverage within the contained lab without changing Juice Shop's Docker safety restrictions.
+
+NodeGoat therefore supplements Juice Shop where Docker availability limits hands on XSS testing while preserving the project's isolated lab design.
+
 ## 2. A08 Insecure Deserialization
 
 All three Insecure Deserialization challenges are disabled when Juice Shop is running in Docker.
