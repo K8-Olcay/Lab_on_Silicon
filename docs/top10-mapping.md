@@ -1,64 +1,68 @@
 # OWASP Top 10 (2021) Challenge Mapping
 
-This document defines the formal mapping between the OWASP Top 10 (2021) categories and the selected OWASP Juice Shop v20.3.0 challenges used in Lab_on_Silicon.
+This document defines the final mapping between the OWASP Top 10 (2021) categories and the hands on exercises selected for Lab_on_Silicon. The project uses OWASP Juice Shop and OWASP NodeGoat to provide reproducible exercises while preserving the lab's ARM64 compatibility and network-isolation requirements.
 
-The mapping provides one designated challenge for each OWASP Top 10 category while documenting Docker availability, difficulty, and project status. Where Juice Shop's official challenge categorization differs from the OWASP Top 10 mapping used by this project, the decision and reasoning are documented below.
+## Coverage Summary
+
+Lab_on_Silicon provides hands-on coverage for **9 of the 10 OWASP Top 10 (2021) categories**. A08 remains a documented gap because the available Juice Shop deserialization challenges are disabled in Docker and NodeGoat does not provide an equivalent exercise.
 
 ## Challenge Mapping
 
-| OWASP Top 10 (2021) | Selected Challenge | Target / Category | Difficulty | Prerequisite | Docker Status | Project Status |
+| OWASP Top 10 (2021) | Target / Category | Selected Challenge | Difficulty | Prerequisite | Docker Status | Week Completed |
 |---|---|---|---|---|---|---|
-| A01 Broken Access Control | Admin Section | Juice Shop / Broken Access Control | 2★ | None | Enabled | Completed |
-| A02 Cryptographic Failures | Nested Easter Egg | Juice Shop / Cryptographic Issues | 4★ | Easter Egg (4★) | Enabled | Deferred |
-| A03 Injection | Login Admin | Juice Shop / Injection | 2★ | None | Enabled | Completed |
-| A04 Insecure Design | Privacy Policy Inspection | Juice Shop / Security through Obscurity | 3★ | None | Enabled | In progress |
-| A05 Security Misconfiguration | Error Handling | Juice Shop / Security Misconfiguration | 1★ | None | Enabled | Completed |
-| A06 Vulnerable & Outdated Components | Legacy Typosquatting | Juice Shop / Vulnerable Components | 4★ | Forgotten Developer Backup (4★) | Enabled | Deferred |
-| A07 Identification & Authentication Failures | Password Strength | Juice Shop / Broken Authentication | 2★ | None | Enabled | In progress |
-| A08 Software & Data Integrity Failures | Blocked RCE DoS | Juice Shop / Insecure Deserialization | 5★ | N/A | Docker-disabled | Documented gap |
-| A09 Logging & Monitoring Failures | Access Log | Juice Shop / Observability Failures | 4★ | Confidential Document warm-up | Enabled | In progress |
-| A10 Server-Side Request Forgery (SSRF) | Research SSRF | NodeGoat / `/research` | N/A | None | Enabled | NodeGoat confirmed |
+| A01 Broken Access Control | Juice Shop / Broken Access Control | Admin Section | 2★ | None | Enabled | Week 5 |
+| A02 Cryptographic Failures | Juice Shop / Cryptographic Issues | Nested Easter Egg | 4★ | Easter Egg (4★) | Enabled | Week 7 |
+| A03 Injection | Juice Shop / Injection | Login Admin | 2★ | None | Enabled | Week 5 |
+| A04 Insecure Design | Juice Shop / Security through Obscurity | Privacy Policy Inspection | 3★ | None | Enabled | Week 6 |
+| A05 Security Misconfiguration | Juice Shop / Security Misconfiguration | Error Handling | 1★ | None | Enabled | Week 5 |
+| A06 Vulnerable & Outdated Components | NodeGoat / Using Components with Known Vulnerabilities | a9 — Vulnerable Components (`marked@0.3.5`) | N/A | None | Enabled | Week 7 |
+| A07 Identification & Authentication Failures | Juice Shop / Broken Authentication | Password Strength | 2★ | None | Enabled | Week 6 |
+| A08 Software & Data Integrity Failures | Juice Shop / Insecure Deserialization | Blocked RCE DoS | 5★ | N/A | Docker-disabled | N/A — documented gap |
+| A09 Security Logging & Monitoring Failures | Juice Shop / Observability Failures | Access Log | 4★ | Confidential Document warm-up | Enabled | Week 6 |
+| A10 Server-Side Request Forgery (SSRF) | NodeGoat / `/research` | Research SSRF | N/A | None | Enabled | Week 7 |
 
-## Mapping Decisions
+## Prerequisites
+
+Most mapped exercises can be completed directly without another challenge being solved first.
+
+- **A02 — Nested Easter Egg:** Requires completion of the **Easter Egg** challenge first. The prerequisite was completed and documented before the Nested Easter Egg exercise.
+- **A06 — Vulnerable Components:** No prerequisite is required with the NodeGoat `a9` mapping.
+- **A10 — Research SSRF:** No prerequisite is required with the NodeGoat `/research` mapping.
+
+Moving A06 and A10 to NodeGoat removes the prerequisite chains that previously affected the selected Juice Shop exercises.
+
+## A06 Supersession Note
+
+The original A06 mapping used Juice Shop's Legacy Typosquatting challenge, which required a 4★ prerequisite and additional OSINT work.
+
+The final mapping replaces that challenge with NodeGoat `a9` and its vulnerable `marked@0.3.5` dependency. This provides a prerequisite free, reproducible demonstration of a vulnerable third party component within the isolated lab.
+
+The NodeGoat exercise also produced direct evidence of both the installed vulnerable version and its insecure behavior through the Memos feature.
+
+
 
 ### A08: Software and Data Integrity Failures
 
-Juice Shop disables all three Insecure Deserialization challenges when running in Docker for safety reasons. For this project, **Blocked RCE DoS** is the designated reference challenge for A08. Because this challenge cannot be executed in the Docker-based Lab_on_Silicon environment, A08 is documented as a known MVP coverage gap rather than represented as a completed hands-on exercise.
+Juice Shop disables all three Insecure Deserialization challenges when running in Docker for safety reasons. For this project, **Blocked RCE DoS** is the designated reference challenge for A08. Because this challenge cannot be executed in the Docker-based Lab_on_Silicon environment, A08 is documented as a known MVP coverage gap rather than represented as a completed hands on exercise.
 
-This limitation is intentional and transparent. Future expansion of the lab may provide an alternative target capable of safely supporting hands-on testing for this category.
+This limitation is intentional and transparent. Future expansion of the lab may provide an alternative target capable of safely supporting hands on testing for this category.
 
-### A10: Server-Side Request Forgery (SSRF)
+## A10 Mapping Justification
 
-### A10: Server-Side Request Forgery (SSRF)
+Juice Shop includes an SSRF challenge under its Broken Access Control category, but the selected path depends on a Docker disabled SSTi prerequisite. NodeGoat provides a cleaner A10 exercise through its `/research` route, where user controlled URL data is used to make a server side HTTP request.
 
-The original Lab_on_Silicon mapping selected the OWASP Juice Shop SSRF challenge for A10. That challenge remains available in Juice Shop, but its prerequisite path depends on Server-side Template Injection (SSTi), which is disabled in the Docker environment.
+For Lab_on_Silicon, the NodeGoat exercise was adapted to target an internal Kali HTTP listener rather than an external attacker controlled site. This keeps the exercise compatible with the lab's closed egress design while providing direct evidence that the NodeGoat server can be caused to reach another host on the internal container network.
 
-NodeGoat was evaluated as a second vulnerable application target to determine whether the lab could provide independent SSRF coverage without relying on the blocked prerequisite.
+## What Each Exercise Teaches
 
-The evaluation confirmed that NodeGoat provides a genuine SSRF exercise through its `/research` functionality. The `ssrf.html` tutorial describes the server-side request behavior, and `app/routes/research.js` shows that request-controlled URL data is used by the server when making the outbound request.
+- **A01 — Broken Access Control:** Demonstrates how insufficient access controls can allow a user to reach administrative functionality that should be restricted.
+- **A02 — Cryptographic Failures:** Demonstrates how encoded or insufficiently protected information can expose data that was intended to remain hidden.
+- **A03 — Injection:** Demonstrates how untrusted input can alter an application's intended query behavior.
+- **A04 — Insecure Design:** Demonstrates how sensitive functionality can be exposed through design choices even when it is not directly presented to the user.
+- **A05 — Security Misconfiguration:** Demonstrates how overly detailed error handling can expose information useful to an attacker.
+- **A06 — Vulnerable & Outdated Components:** Demonstrates how a known vulnerable third party dependency can introduce exploitable behavior into an application.
+- **A07 — Identification & Authentication Failures:** Demonstrates the risk of allowing weak passwords and insufficient authentication protections.
+- **A08 — Software & Data Integrity Failures:** Documents the risk associated with unsafe deserialization while identifying why hands on execution is intentionally unavailable in this Docker lab.
+- **A09 — Security Logging & Monitoring Failures:** Demonstrates how exposed or inadequately protected log data can reveal information about application activity.
+- **A10 — Server-Side Request Forgery (SSRF):** Demonstrates how user controlled input can cause a server to make requests to an unintended internal destination.
 
-NodeGoat also built and ran successfully as an ARM64 image in the Lab_on_Silicon environment. The application connected to MongoDB 4.4, initialized its database, remained reachable from Kali on the private lab network, and passed the target-aware isolation verification.
-
-For these reasons, Lab_on_Silicon now uses **NodeGoat Research SSRF** as the designated hands-on exercise for A10. The Juice Shop SSRF challenge remains documented as available but prerequisite-blocked in this Docker-based 
-
-## NodeGoat category audit
-
-NodeGoat was evaluated as a second vulnerable application target to determine whether Lab_on_Silicon could expand beyond OWASP Juice Shop. Because NodeGoat's tutorials are based on an older OWASP Top 10 structure, candidate categories were reviewed against the OWASP Top 10 (2021) categories used by this project.
-
-| Candidate Category | NodeGoat Evidence | Audit Result |
-|---|---|---|
-| A10 Server-Side Request Forgery (SSRF) | `ssrf.html` and `app/routes/research.js` demonstrate server-side fetching through the `/research` functionality. | Confirmed |
-| A06 Vulnerable & Outdated Components | `a9.html` discusses vulnerable software components and insecure npm dependencies. The NodeGoat image build also reported vulnerable dependencies during installation. | Confirmed |
-| A02 Cryptographic Failures | `a6.html` discusses sensitive data protection, encryption at rest and in transit, and risks associated with missing or weak encryption. | Confirmed |
-| A03 Injection | `a1.html` explicitly discusses SQL and NoSQL injection and demonstrates how improperly handled input can affect database queries. | Confirmed |
-| XSS | `a3.html` documents reflected and stored XSS, input validation, and context-specific output encoding. | Confirmed |
-
-### NodeGoat decision
-
-NodeGoat is viable as a second Lab_on_Silicon target. The application built successfully as an ARM64 image, connected to MongoDB 4.4, initialized its database, remained reachable from Kali on the private lab network, and passed target-aware isolation verification.
-
-The category audit also confirmed that NodeGoat provides relevant exercises or instructional coverage for multiple security categories. Most importantly for the current mapping, NodeGoat provides direct A10 SSRF coverage without relying on the Docker-disabled Juice Shop SSTi prerequisite.
-
-The successful evaluation demonstrates that Lab_on_Silicon can grow beyond a single vulnerable application while preserving the project's ARM64 and network-isolation requirements.
-
-The NodeGoat evaluation used upstream revision `c5cb68a7084e4ae7dcc60e6a98768720a81841e8`, preserving the exact source revision tested in the Lab_on_Silicon environment.
