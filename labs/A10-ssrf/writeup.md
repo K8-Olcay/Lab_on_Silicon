@@ -34,6 +34,10 @@ A Python HTTP server was started inside the Kali container to provide a controll
 
 A Python HTTP server was used instead of `nc` because NodeGoat's request handling expects a valid HTTP response. Using `python3 -m http.server` provides a well formed response and allows the SSRF behavior to be demonstrated without introducing an unrelated NodeGoat crash.
 
+The authenticated Research request was triggered from the browser using:
+
+`http://127.0.0.1:4000/research?url=http://kali:8080&symbol=/`
+
 From the authenticated NodeGoat Research page, the request parameters were set to `url=http://kali:8080` and `symbol=/`. NodeGoat combined these values into `http://kali:8080/` and issued the request from the server.
 
 The Kali listener recorded an inbound `GET / HTTP/1.1` request with a `200` response. This demonstrated that user controlled input in the Research feature could cause the NodeGoat server to make a request to another host on the internal container network.
